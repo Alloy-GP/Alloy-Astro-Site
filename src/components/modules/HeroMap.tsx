@@ -3,7 +3,7 @@
 // Left: pink keyword eyebrow (client), H1 question with the pink last clause, payoff line, and the metro card
 // (purple header band + combined field — the MetroCheck island arrives as `children` — + guarantee row that
 // opens the terms <dialog>). Right: a muted street map of the metro (static image generated from OSM tiles by
-// .context/gen-map.mjs; Austin by default) with the three ways a board finds a management company layered on
+// scripts/dev/gen-map.mjs; Austin by default) with the three ways a board finds a management company layered on
 // top — Google local-pack card, ChatGPT thread, referral pill — all pointing at the same #1 pin: Your Company.
 // Map is decorative (aria-hidden, no pointer events). It reacts to the metro check via src/lib/hero-map.ts (v2 §2):
 // zoom/fade while checking, re-centre on the metro from /api/map, pin label "Your Company · City", and every
