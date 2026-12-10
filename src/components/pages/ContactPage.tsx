@@ -25,6 +25,7 @@ const ARTICLE_INTENTS: Record<string, { topic: (typeof TOPICS)[number]; line: st
   profitability: { topic: 'Revenue and margin', line: 'I’d like to talk through revenue and margin in our business.' },
   proposals: { topic: 'Proposals or retention', line: 'I’d like to improve how we win proposals.' },
   retention: { topic: 'Proposals or retention', line: 'I’d like to improve how we keep the boards we have.' },
+  surveys: { topic: 'Proposals or retention', line: 'I’d like a walkthrough of Board Surveys.' },
 };
 
 interface ContactFormState {
