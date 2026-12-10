@@ -84,6 +84,7 @@ export const ENGINES: NavEngine[] = [
     color: '#3f8f83',
     href: '/boardretain',
     services: [
+      { label: 'Board Surveys', sub: 'Hear from every board before renewal season', href: '/boardretain/board-surveys' },
       { label: 'Board Education Programs', sub: 'Educate boards so they renew with confidence', href: '/boardretain/board-education' },
       { label: 'Newsletter Production', sub: 'Done-for-you newsletters boards actually read', href: '/boardretain/newsletter-production' },
       { label: 'Reputation Management', sub: "Protect and build your firm's online reputation", href: '/boardretain/reputation-management' },
@@ -120,7 +121,7 @@ export const FOOTER = {
   engineLabels: {
     reach: ['HOA Management SEO', 'HOA Website Design', 'Branding for CAM', 'Social Media Marketing', 'Email Marketing', 'Lead Generation', 'Google Ads & PPC', 'Print & Marketing Materials'],
     match: ['Groundwork BD', 'Proposal Optimization', 'RFP Response', 'Sales Messaging'],
-    retain: ['Board Education', 'Newsletters', 'Reputation', 'Thought Leadership', 'Annual Reports'],
+    retain: ['Board Surveys', 'Board Education', 'Newsletters', 'Reputation', 'Thought Leadership', 'Annual Reports'],
   } as Record<EngineKey, string[]>,
   company: [
     ['About', '/about'],

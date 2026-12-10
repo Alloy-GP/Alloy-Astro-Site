@@ -1,0 +1,49 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import BoardSurveysPage, { BS_HREF } from '~/components/pages/BoardSurveysPage';
+import { breadcrumbSchema, serviceSchema } from '~/lib/schema';
+
+// New route (handoff 2026-12): suggested SEO title + description from the handoff (description minus its first word, to fit 160 chars).
+const description = 'Board surveys for HOA and condo management companies, sent as each community’s manager, with honest tracking, year-over-year results and communities to watch.';
+const schema = [
+  serviceSchema({ name: 'Board Surveys', description, url: BS_HREF }),
+  breadcrumbSchema([{ name: 'The System', href: '/services' }, { name: 'BoardRetain™', href: '/boardretain' }, { name: 'Board Surveys', href: BS_HREF }]),
+];
+---
+<BaseLayout
+  title="HOA Board Surveys for CAM Companies | Alloy"
+  description={description}
+  pageId="system"
+  pageSchema={schema}
+>
+  <BoardSurveysPage />
+</BaseLayout>
+
+<script>
+  // Section progress: thin pink line under the header + "Section · N left" pill (pill hidden ≤720 in mobile.css).
+  // Reads every [data-bs-section] (id + label) rendered by BoardSurveysPage; rAF-throttled.
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-bs-section]'));
+  const bar = document.querySelector<HTMLElement>('[data-bs-progress]');
+  const label = document.querySelector<HTMLElement>('[data-bs-label]');
+  const left = document.querySelector<HTMLElement>('[data-bs-left]');
+  if (sections.length && bar) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      let active = 0;
+      sections.forEach((el, k) => { if (el.getBoundingClientRect().top <= 160) active = k; });
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const y = window.scrollY;
+      const pct = max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0;
+      if (max > 0 && y >= max - 4) active = sections.length - 1;
+      const n = sections.length - 1 - active;
+      bar.style.width = pct.toFixed(1) + '%';
+      if (label) label.textContent = sections[active]?.dataset.bsSection ?? '';
+      if (left) left.textContent = n > 0 ? `${n} left` : 'last section';
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+</script>

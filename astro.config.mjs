@@ -10,7 +10,7 @@ const SITEMAP_ROUTES = new Set([
   '/boardreach', '/boardreach/email-marketing', '/boardreach/hoa-management-branding', '/boardreach/hoa-social-media-marketing',
   '/boardreach/hoa-website-design', '/boardreach/print-production', '/boardreach/property-management-lead-generation', '/boardreach/google-ads-ppc',
   '/boardretain', '/boardretain/annual-report-production', '/boardretain/board-education', '/boardretain/newsletter-production',
-  '/boardretain/reputation-management', '/boardretain/thought-leadership',
+  '/boardretain/reputation-management', '/boardretain/thought-leadership', '/boardretain/board-surveys',
   '/boardsuite', '/careers', '/contact', '/faq', '/growth-modeled', '/partners', '/pricing', '/privacy-policy',
   '/property-management-seo', '/resources', '/resources/ai-search-for-cam', '/resources/newsletter', '/resources/cam-marketing-strategy', '/resources/courses', '/resources/courses/trust-building',
   '/resources/hoa-management-software-guide', '/results', '/results/apex-cmg', '/services', '/terms-conditions',
@@ -56,7 +56,7 @@ export default defineConfig({
         const url = item.url.replace('https://alloygp.co', '');
         // lastmod only where we know a real content date (articles, guide, course, and pages changed at launch) —
         // a build timestamp on every URL would be noise Google learns to ignore.
-        const LASTMOD = { '': '2026-10-02', '/': '2026-10-02', '/pricing': '2026-10-01', '/results': '2026-10-02', '/results/apex-cmg': '2026-10-02', '/about/testimonials': '2026-10-01', '/resources/ai-search-for-cam': '2026-10-02', '/resources/cam-marketing-strategy': '2026-09-23', '/resources/hoa-management-software-guide': '2026-09-23', '/resources/courses/trust-building': '2026-09-23', '/faq': '2026-10-02', '/contact': '2026-10-02', '/resources': '2026-10-13', '/resources/collections': '2026-10-13', '/resources/collections/pre-legal-collections': '2026-10-13', '/resources/collections/attorney-first-vs-pre-legal': '2026-10-13', '/resources/collections/automating-hoa-dues-collection': '2026-10-13', '/resources/collections/cost-of-delinquent-accounts': '2026-10-13', '/resources/collections/collection-policy': '2026-10-13' };
+        const LASTMOD = { '': '2026-10-02', '/': '2026-10-02', '/pricing': '2026-10-01', '/results': '2026-10-02', '/results/apex-cmg': '2026-10-02', '/about/testimonials': '2026-10-01', '/resources/ai-search-for-cam': '2026-10-02', '/resources/cam-marketing-strategy': '2026-09-23', '/resources/hoa-management-software-guide': '2026-09-23', '/resources/courses/trust-building': '2026-09-23', '/faq': '2026-10-02', '/contact': '2026-10-02', '/resources': '2026-10-13', '/resources/collections': '2026-10-13', '/resources/collections/pre-legal-collections': '2026-10-13', '/resources/collections/attorney-first-vs-pre-legal': '2026-10-13', '/resources/collections/automating-hoa-dues-collection': '2026-10-13', '/resources/collections/cost-of-delinquent-accounts': '2026-10-13', '/resources/collections/collection-policy': '2026-10-13', '/boardretain/board-surveys': '2026-12-10' };
         if (LASTMOD[url]) item.lastmod = LASTMOD[url];
         if (url === '' || url === '/') {
           item.changefreq = 'weekly';
@@ -267,7 +267,7 @@ export default defineConfig({
     '/services/board-education-programs-to-reduce-turnover': '/boardretain/board-education',
     '/services/board-portal-development-for-hoa-communication': '/boardsuite',
     '/services/business-developer-training-for-hoa-proposals': '/boardmatch/groundwork',
-    '/services/client-satisfaction-feedback-systems-for-cam-firms': '/boardretain/reputation-management',
+    '/services/client-satisfaction-feedback-systems-for-cam-firms': '/boardretain/board-surveys',
     '/services/content-marketing-for-hoa-management-companies': '/services',
     '/services/conversion-rate-optimization-for-cam-company-websites': '/services',
     '/services/email-marketing-for-hoa-management-cam-companies': '/boardreach/email-marketing',

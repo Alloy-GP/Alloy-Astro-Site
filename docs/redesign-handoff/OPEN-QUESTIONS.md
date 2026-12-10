@@ -229,3 +229,12 @@ The old `/services/social-media-marketing-for-hoa-management-companies` page sol
 - **Third-party marks.** Google "G" is used as in the handoff (nominative). Client (2026-10-02): use the ChatGPT logo — supplied the same day and placed as `public/assets/chatgpt-mark.png` (avatar + answer label).
 - **Partner offices (resolved 2026-10-02).** Client supplied the 20 office addresses; they drive the claimed radius in `data/metros.ts`. Guarantee wording approved the same day.
 
+
+## 40. Board Surveys page (Skyler, 2026-12-10)
+
+**Built** from the Board Surveys handoff at `/boardretain/board-surveys`. Skyler confirmed ("all yes"):
+- Board Surveys is the **first** BoardRetain service in the nav, so it shows in the sibling card on every BoardRetain page (Annual Report Production drops off those cards, which show four links).
+- On the `/boardretain` hub it sits under outcome 02 ("Work that's visible before the contract comes up"); hub copy unchanged.
+- The legacy URL `/services/client-satisfaction-feedback-systems-for-cam-firms` now 301s to `/boardretain/board-surveys` (was Reputation Management).
+- "Built into your portal, in your colors" describes a feature that exists today.
+- Merge to `staging` for review on stg.alloygp.co.
