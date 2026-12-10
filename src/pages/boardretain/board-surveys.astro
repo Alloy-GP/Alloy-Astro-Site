@@ -46,4 +46,16 @@ const schema = [
     window.addEventListener('resize', onScroll);
     update();
   }
+
+  // By office: One office / Multiple offices toggle (the one-office view is the server-rendered default).
+  const ofx = document.querySelector<HTMLElement>('[data-ofx-wrap]');
+  const ofxButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ofx]'));
+  ofxButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const one = btn.dataset.ofx === 'one';
+      ofx?.classList.toggle('is-one', one);
+      ofx?.classList.toggle('is-multi', !one);
+      ofxButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    });
+  });
 </script>
