@@ -106,13 +106,21 @@ const {
   pageId = null,
   headerTheme = 'light',
   animatedBar = true,
-  hideHeader = false,
-  hideFooter = false,
+  hideHeader: hideHeaderProp = false,
+  hideFooter: hideFooterProp = false,
   ogType = 'website',
   ogImage: ogImageProp,
   robots,
   pageSchema,
 } = Astro.props;
+
+// Embed view (?embed=1): the page's own content with no site chrome, for the Alloy portal's "Learn more" pop-up
+// (growth.alloygp.co and every client portal on *.alloygp.co). One source: the portal shows this page, so editing it
+// here updates the portal. vercel.json lets only these responses be framed, and only by *.alloygp.co; it is never
+// indexed, the canonical stays the plain URL, and every link opens a new tab so the pop-up never becomes the site.
+const embed = Astro.url.searchParams.get('embed') === '1';
+const hideHeader = hideHeaderProp || embed;
+const hideFooter = hideFooterProp || embed;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE.url).toString();
 // Mobile sticky "Claim your market" bar (mobile-spec.md frame 1b): every chrome page except the form page (/contact).
@@ -124,7 +132,7 @@ const showStickyCta = !hideHeader && !hideFooter && !/^\/(contact|book-club)\/?$
 // indexes a duplicate of the site. Production (VERCEL_ENV=production) keeps per-page `robots`.
 const vercelEnv = import.meta.env.VERCEL_ENV ?? process.env.VERCEL_ENV;
 const isPreviewDeploy = !!vercelEnv && vercelEnv !== 'production';
-const robotsContent = isPreviewDeploy ? 'noindex,nofollow' : robots;
+const robotsContent = isPreviewDeploy ? 'noindex,nofollow' : embed ? 'noindex,follow' : robots;
 // WebSite entity (site name + alternate name for Google's site-name display; emitted with the org on every page)
 const websiteLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, alternateName: 'Alloy', url: SITE.url + '/', inLanguage: 'en-US', publisher: { '@type': SITE.org.type, name: SITE.name, url: SITE.url } };
 
@@ -243,20 +251,23 @@ const orgLd = {
 
     <!-- Conversion tracking: capture page data immediately, load external script after browser idle.
          Using requestIdleCallback (with setTimeout fallback) keeps the forced reflow from the
-         tracking script off the main thread during page load, removes it from TBT entirely. -->
-    <script is:inline>
-      var $wc_load = function(a) { return JSON.parse(JSON.stringify(a)); };
-      var $wc_leads = $wc_leads || { doc: { url: $wc_load(document.URL), ref: $wc_load(document.referrer), search: $wc_load(location.search), hash: $wc_load(location.hash) } };
-      (window.requestIdleCallback || function(cb){ window.setTimeout(cb, 1) })(function() {
-        var s = document.createElement('script');
-        s.src = '//s.ksrndkehqnwntyxlhgto.com/149173.js';
-        document.head.appendChild(s);
-      });
-    </script>
+         tracking script off the main thread during page load, removes it from TBT entirely.
+         Not in the embed view (the portal's pop-up is not a visit that can become a lead). -->
+    {!embed && (
+      <script is:inline>
+        var $wc_load = function(a) { return JSON.parse(JSON.stringify(a)); };
+        var $wc_leads = $wc_leads || { doc: { url: $wc_load(document.URL), ref: $wc_load(document.referrer), search: $wc_load(location.search), hash: $wc_load(location.hash) } };
+        (window.requestIdleCallback || function(cb){ window.setTimeout(cb, 1) })(function() {
+          var s = document.createElement('script');
+          s.src = '//s.ksrndkehqnwntyxlhgto.com/149173.js';
+          document.head.appendChild(s);
+        });
+      </script>
+    )}
 
     <SpeedInsights />
   </head>
-  <body class={hideHeader ? '' : 'has-fixed-header'}>
+  <body class={[hideHeader ? '' : 'has-fixed-header', embed ? 'is-embed' : ''].filter(Boolean).join(' ') || undefined}>
     {!hideHeader && <SiteHeader active={pageId ?? undefined} theme={headerTheme} client:load />}
     <main>
       <slot />
@@ -282,5 +293,18 @@ const orgLd = {
       initDialogs();
       initHeroMap();
     </script>
+    {embed && (
+      <script is:inline>
+        // Embed view: a link that leaves this page opens a new tab; same-page anchors (#journey) still scroll in place.
+        document.addEventListener('click', function (e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var u = new URL(a.getAttribute('href'), location.href);
+          if (u.origin === location.origin && u.pathname === location.pathname && u.hash) return;
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener');
+        }, true);
+      </script>
+    )}
   </body>
 </html>

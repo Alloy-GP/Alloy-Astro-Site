@@ -1273,3 +1273,13 @@ body.header-compact .rd-bs-ppill { top: 92px; }
 /* Sample-data line */
 .rd-bs-sample { background: var(--alloy-off-white); border-top: 1px solid var(--border-subtle); }
 .rd-bs-sample p { font-size: 13px; color: var(--alloy-body-gray); text-align: center; padding: 18px 16px 26px; }
+
+
+/* ── Embed view (?embed=1, BaseLayout): the Alloy portal's "Learn more" pop-up. No site chrome, so no breadcrumb, no
+   side menu of other services, no section-progress pill (it is placed under the fixed header); the hero takes the width. */
+body.is-embed .rd-breadcrumb-section,
+body.is-embed .rd-aside-card,
+body.is-embed .rd-bs-ptrack,
+body.is-embed .rd-bs-ppill { display: none !important; }
+body.is-embed .rd-grid--hero { grid-template-columns: minmax(0, 1fr); }
+body.is-embed .rd-section--after-crumb { padding-top: 48px; }
