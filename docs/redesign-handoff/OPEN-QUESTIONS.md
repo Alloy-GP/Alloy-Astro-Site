@@ -238,3 +238,4 @@ The old `/services/social-media-marketing-for-hoa-management-companies` page sol
 - The legacy URL `/services/client-satisfaction-feedback-systems-for-cam-firms` now 301s to `/boardretain/board-surveys` (was Reputation Management).
 - "Built into your portal, in your colors" describes a feature that exists today.
 - Merge to `staging` for review on stg.alloygp.co.
+- **v2 handoff (same day):** Skyler sent an updated `BoardSurveys.astro` + preview and asked for it to go straight through staging to `main` ("build, commit to stg and merge to main"). Adds the By office · Boards and Google section (review-request and Google-rating comparisons, optional Google link on the finish screen, everyone-or-no-one), the colored stat band and the four-card What's included. Like the portal claim, the office and Google features are taken as features that exist today; the mockup numbers stay sample data (Northstar).

@@ -7,7 +7,7 @@
 // Every mockup uses a fictional company (Northstar) and sample numbers; the closing line says so. Keep it.
 import type { ReactNode, CSSProperties } from 'react';
 import { getEngine, siblingServices } from '~/lib/nav';
-import { Breadcrumb, Eyebrow, H1, Label, SectionHead, StatBand, Checklist, Steps, CtaBar, Btn, TextLink, ChevronRightIcon, CheckIcon } from '~/components/rd/atoms';
+import { Breadcrumb, Eyebrow, H1, Label, SectionHead, Steps, CtaBar, Btn, TextLink, ChevronRightIcon, CheckIcon } from '~/components/rd/atoms';
 
 export const BS_HREF = '/boardretain/board-surveys';
 export const BS_CTA = { label: 'Book a walkthrough', href: '/contact?intent=surveys' };
@@ -15,13 +15,14 @@ export const BS_CTA = { label: 'Book a walkthrough', href: '/contact?intent=surv
 /** Section ids + pill labels: rendered as id + data-bs-section on each section, read by the progress script. */
 const BS_SECTIONS: Array<[id: string, label: string]> = [
   ['overview', 'Overview'],
-  ['journey', 'How it travels'],
   ['today', 'Today vs. new'],
+  ['journey', 'How it travels'],
   ['tracking', 'Tracking'],
   ['results', 'Results'],
+  ['offices', 'By office'],
   ['confidential', 'Confidential'],
   ['value', 'Value'],
-  ['included', 'Included'],
+  ['included', 'What’s included'],
   ['start', 'How it works'],
 ];
 
@@ -33,6 +34,10 @@ function Ico({ children, size, stroke, style }: { children: ReactNode; size?: nu
 const Check = ({ size = 14, stroke = 2.5 }: { size?: number; stroke?: number }) => <Ico size={size} stroke={stroke}><path d="M20 6 9 17l-5-5" /></Ico>;
 const Cross = () => <Ico size={14}><path d="M18 6 6 18M6 6l12 12" /></Ico>;
 const Up = ({ size = 12 }: { size?: number }) => <Ico size={size} stroke={2.5}><path d="M12 19V5M5 12l7-7 7 7" /></Ico>;
+const Down = () => <Ico size={12} stroke={2.5}><path d="M12 5v14M5 12l7 7 7-7" /></Ico>;
+const Star = ({ size = 16, chart = false }: { size?: number; chart?: boolean }) => (
+  <svg className={chart ? 'rd-bs-star rd-bs-star--chart' : 'rd-bs-star'} viewBox="0 0 24 24" aria-hidden="true" style={{ width: size, height: size }}><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" /></svg>
+);
 const Right = ({ size = 22, color }: { size?: number; color?: string }) => <Ico size={size} {...(color ? { style: { color } } : {})}><path d="M5 12h14M13 6l6 6-6 6" /></Ico>;
 const Person = () => <Ico size={18}><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a6 6 0 0 1 12 0v1" /></Ico>;
 
@@ -280,12 +285,135 @@ function Dashboard() {
   );
 }
 
+/* ── By office · boards next to Google ───────────────────────────────── */
+// Board score and Google rating share one 1 to 5 scale; the chart shows 3.0 to 5.0.
+const gpos = (v: number) => `${(((v - 3) / 2) * 100).toFixed(1)}%`;
+
+type GapRow = { name: string; boards: number; google: number; named?: boolean; watch?: boolean };
+function GapChart({ rows, single = false }: { rows: GapRow[]; single?: boolean }) {
+  return (
+    <div className={`rd-bs-gx${single ? ' rd-bs-gx1' : ''}`}>
+      {rows.map((r) => {
+        const boardsAhead = r.boards > r.google;
+        const diff = Math.abs(r.boards - r.google).toFixed(1);
+        const lo = Math.min(r.boards, r.google);
+        return (
+          <div key={r.name} className="rd-bs-gxrow">
+            <span className={`rd-bs-gxn${r.watch ? ' is-watch' : ''}`}>{r.name}</span>
+            <span className="rd-bs-gxt">
+              <span className="rd-bs-gxs" style={{ left: gpos(lo), width: `${((Math.abs(r.boards - r.google) / 2) * 100).toFixed(1)}%`, background: boardsAhead ? 'var(--alloy-pink)' : 'var(--border-strong)' }} />
+              <span className="rd-bs-gxg" style={left(gpos(r.google))}><Star size={20} chart /></span>
+              <span className="rd-bs-gxb" style={left(gpos(r.boards))} />
+              <span className="rd-bs-gxl rd-bs-gxl--top" style={left(gpos(r.google))}>{r.named ? `Google ${r.google.toFixed(1)}` : r.google.toFixed(1)}</span>
+              <span className="rd-bs-gxl rd-bs-gxl--bot" style={left(gpos(r.boards))}>{r.named ? `Boards ${r.boards.toFixed(1)}` : r.boards.toFixed(1)}</span>
+            </span>
+            <span className="rd-bs-gxd"><span className={boardsAhead ? 'is-pink' : undefined}>{boardsAhead ? `Boards +${diff}` : `Google +${diff}`}</span><small>{boardsAhead ? 'ahead of Google' : 'ahead of boards'}</small></span>
+          </div>
+        );
+      })}
+      <div className="rd-bs-gxaxis" aria-hidden="true"><span /><div>{['3.0', '3.5', '4.0', '4.5', '5.0'].map((t, i) => <span key={t} style={left(`${i * 25}%`)}>{t}</span>)}</div><span /></div>
+    </div>
+  );
+}
+
+const OFFICE_ROWS: Array<{ name: string; weakest: string; bar: string; score: string; fin: string; change: string; down?: boolean }> = [
+  { name: 'Fort Myers', weakest: 'Vendors', bar: '75%', score: '4.5', fin: '8 of 18', change: '0.3' },
+  { name: 'Naples', weakest: 'Value for the fee', bar: '70%', score: '4.4', fin: '8 of 18', change: '0.4' },
+  { name: 'Sarasota', weakest: 'Communication', bar: '30%', score: '3.6', fin: '12 of 24', change: '0.2', down: true },
+];
+
+const OFFICE_CARDS: Array<{ name: string; tag: ReactNode; boards: string; fin: string; google: string; reviews: string; line: string; action: string; hot?: boolean }> = [
+  { name: 'Fort Myers', tag: <Tag tone="green">Both strong</Tag>, boards: '4.5', fin: '8 of 18 finished', google: '4.8', reviews: '128 reviews · 22 requests, 9 reviews', line: 'Boards and Google agree this office is working.', action: 'Keep asking for reviews' },
+  { name: 'Naples', tag: <Tag tone="solid">Missing out</Tag>, boards: '4.4', fin: '8 of 18 finished', google: '4.0', reviews: '31 reviews · 0 requests sent', line: 'Boards rate Naples 4.4, and you sent no review requests while the survey ran.', action: 'Ask for reviews from this office', hot: true },
+  { name: 'Sarasota', tag: <Tag tone="yellow">Google strong, boards less so</Tag>, boards: '3.6', fin: '12 of 24 finished', google: '4.6', reviews: '74 reviews · 10 requests, 3 reviews', line: 'The public view is ahead of the boards. Start with Communication.', action: 'Read its weakest questions' },
+];
+
+const Halves = ({ boards, fin, google, reviews, extra }: { boards: string; fin: ReactNode; google: string; reviews: string; extra?: string }) => (
+  <div className={extra ?? 'rd-bs-halves'}>
+    <div><span className="rd-bs-lab">Boards</span><span className="rd-bs-hv">{boards}<small>/ 5</small></span><span className="rd-bs-hn">{fin}</span></div>
+    <div><span className="rd-bs-lab">Google</span><span className="rd-bs-hv">{google}<small><Star /></small></span><span className="rd-bs-hn">{reviews}</span></div>
+  </div>
+);
+
+function Offices() {
+  return (
+    <>
+      <div className="rd-bs-segrow"><span className="rd-label rd-label--12">Show it for</span>
+        <div className="rd-bs-seg" role="group" aria-label="Show results for">
+          <button type="button" data-ofx="one" aria-pressed="true">One office</button>
+          <button type="button" data-ofx="multi" aria-pressed="false">Multiple offices</button>
+        </div>
+      </div>
+      <div className="rd-bs-ofx is-one" data-ofx-wrap>
+        <div className="rd-bs-og rd-bs-multi-only">
+          <div className="rd-card rd-bs-boff">
+            <div className="rd-bs-ocardhead"><h3 className="rd-bs-h18">Results by office</h3><span className="rd-bs-lab">Best first</span></div>
+            <p className="rd-bs-olead"><b>Fort Myers leads at 4.5.</b> Sarasota trails at 3.6, weakest on Communication.</p>
+            <div className="rd-bs-orow rd-bs-ohead" aria-hidden="true"><span /><span>Office</span><span>Score</span><span className="rd-bs-ofin">Finished</span><span className="rd-bs-chg">Change</span></div>
+            {OFFICE_ROWS.map((o, i) => (
+              <div key={o.name} className={`rd-bs-orow${o.down ? ' is-watch' : ''}`}>
+                <span className="rd-bs-rk">{i + 1}</span>
+                <span className="rd-bs-nm"><b>{o.name}</b><small>Weakest: {o.weakest}</small></span>
+                <span className="rd-bs-osc"><Bar w={o.bar} still {...(o.down ? { color: 'var(--alloy-pink)' } : {})} /><b>{o.score}</b></span>
+                <span className="rd-bs-ofin">{o.fin}</span>
+                <span className="rd-bs-chg">{o.down ? <span className="rd-bs-dn"><Down />{o.change}</span> : <UpPill><Up />{o.change}</UpPill>}</span>
+              </div>
+            ))}
+            <p className="rd-bs-onote">Tap an office to filter every result to it. Offices with fewer than 3 answers fold into “Other offices”.</p>
+          </div>
+          <div className="rd-card rd-bs-boff" role="img" aria-label="Each office's board score and Google rating on the same 1 to 5 scale">
+            <div className="rd-bs-ocardhead"><h3 className="rd-bs-h18">Boards next to Google</h3><span className="rd-bs-lab">Same 1 to 5 scale</span></div>
+            <p className="rd-bs-olead rd-bs-olead--12"><b>Naples boards are happier than Google shows.</b> The pink gap is a review waiting to be asked for.</p>
+            <GapChart rows={[
+              { name: 'Fort Myers', boards: 4.5, google: 4.8, named: true },
+              { name: 'Naples', boards: 4.4, google: 4.0 },
+              { name: 'Sarasota', boards: 3.6, google: 4.6, watch: true },
+            ]} />
+          </div>
+        </div>
+
+        <div className="rd-bs-multi-only rd-stack rd-stack--24">
+          <div className="rd-bs-gban">
+            <span className="rd-bs-gban-ic"><Ico size={18}><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></Ico></span>
+            <span><b>Naples is missing out.</b> Its boards rate it 4.4, Google shows 4.0, and no review requests went out while the survey ran.</span>
+          </div>
+          <div className="rd-bs-gcards">
+            {OFFICE_CARDS.map((c) => (
+              <div key={c.name} className={`rd-card rd-bs-gc${c.hot ? ' is-hot' : ''}`}>
+                <div className="rd-bs-gtop"><b>{c.name}</b>{c.tag}</div>
+                <Halves boards={c.boards} fin={c.fin} google={c.google} reviews={c.reviews} />
+                <p className="rd-bs-gsent">{c.line}</p>
+                <div className="rd-bs-gact"><span className={`rd-bs-gbtn${c.hot ? ' is-pink' : ''}`}>{c.action}</span></div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rd-card rd-bs-gc is-hot rd-bs-one-only">
+          <div className="rd-bs-onehead">
+            <div className="rd-bs-onehead-copy"><span className="rd-bs-lab">Northstar · one office</span><h3>Boards rate you 4.6. Google shows 3.9 from 12 reviews, and no review requests went out while the survey ran.</h3></div>
+            <Tag tone="solid">Missing out</Tag>
+          </div>
+          <Halves extra="rd-bs-halves rd-bs-one" boards="4.6" fin={<>21 of 30 finished · <UpPill><Up />0.3 since 2025</UpPill></>} google="3.9" reviews="12 reviews · 0 requests sent" />
+          <div className="rd-bs-onechart"><GapChart single rows={[{ name: 'Northstar', boards: 4.6, google: 3.9, named: true }]} /></div>
+          <div className="rd-bs-gact rd-bs-gact--row"><span>The pink gap is reviews you are not asking for yet.</span><span className="rd-bs-gbtn is-pink">Ask your boards for reviews</span></div>
+        </div>
+      </div>
+
+      <div className="rd-card rd-bs-finish">
+        <span className="rd-bs-qr rd-bs-qr--56"><Star size={26} /></span>
+        <p><b>Optional: a Google link on the finish screen.</b> After “Thank you”, every board member who finishes sees the same invitation to review their office on Google. Everyone or no one, never only the happy boards, so it stays within Google’s rules.</p>
+      </div>
+    </>
+  );
+}
+
 /* ── Copy ────────────────────────────────────────────────────────────── */
-const STATS = [
-  { value: 3, suffix: 'minutes', note: 'On a phone, one question per screen, every answer saved as they go' },
-  { value: 3, suffix: 'answers', note: 'Before any result shows, so no board member can be singled out' },
-  { value: 2, suffix: 'reminders', note: 'Day 3 and day 7, only to board members who haven’t finished' },
-  { value: 1, suffix: 'click', note: 'To reuse this year’s questions next year and compare every score' },
+const STATS: Array<{ n: string; unit: string; note: string; color: string }> = [
+  { n: '3', unit: 'minutes', note: 'to finish on a phone, one question at a time', color: '#f07fa3' },
+  { n: '0', unit: 'names', note: 'on any written comment a board leaves', color: 'var(--alloy-yellow)' },
+  { n: '2', unit: 'reminders', note: 'then it stops, and only for who hasn’t finished', color: 'var(--alloy-blue)' },
+  { n: '1', unit: 'click', note: 'to run it again next year and compare every score', color: 'var(--alloy-green)' },
 ];
 
 const TRACK_POINTS: Array<[b: string, rest: string]> = [
@@ -296,8 +424,7 @@ const TRACK_POINTS: Array<[b: string, rest: string]> = [
 ];
 
 const FUNNEL: Array<{ label: string; w: string; bg: string; n: number; note?: string; pink?: boolean }> = [
-  { label: 'Invited', w: '100%', bg: 'var(--alloy-light-gray)', n: 60 },
-  { label: 'Delivered', w: '96.7%', bg: 'var(--border-strong)', n: 58, note: '2 bounced' },
+  { label: 'Delivered', w: '96.7%', bg: 'var(--border-strong)', n: 58, note: '97%' },
   { label: 'Tapped Start', w: '70%', bg: '#604a74', n: 42, note: '70%' },
   { label: 'Finished', w: '46.7%', bg: 'var(--alloy-pink)', n: 28, note: '47%', pink: true },
 ];
@@ -309,19 +436,11 @@ const VALUES: Array<{ tone: string; label: string; title: string; body: string; 
   { tone: 'green', label: 'Retain', title: 'Show boards you listened', body: 'A board-ready summary and a spreadsheet export make the follow-up conversation easy.', icon: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /> },
 ];
 
-const INCLUDED = [
-  'Sent as each community’s manager',
-  'Question library, or bring last year’s',
-  'One question per screen on a phone',
-  'Answers saved as they go',
-  'Day 3 and day 7 reminders',
-  'Manager chase lists and QR cards',
-  'Tracking from real actions, never email opens',
-  'Results by company, community, manager and board seat',
-  'Year-over-year change on every question',
-  'Communities to watch',
-  'Alerts when a board member asks to hear back',
-  'Board-ready summary and spreadsheet export',
+const INCLUDED: Array<{ tone: string; title: string; sub: string; items: string[]; icon: ReactNode }> = [
+  { tone: 'pink', title: 'Send', sub: 'Goes out the way boards already trust', items: ['Sent as each manager', 'Question library', 'Day 3 and 7 reminders', 'Chase lists and QR cards'], icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></> },
+  { tone: 'gold', title: 'Answer', sub: 'Quick for board members to finish', items: ['One question per screen', 'Saves as they go', 'Private under 3 answers', 'Optional Google link'], icon: <><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></> },
+  { tone: 'blue', title: 'Read', sub: 'Results leadership can trust', items: ['Real actions, not opens', 'Scores by office', 'Community and manager', 'Change since last year'], icon: <><path d="M3 3v18h18" /><path d="M7 16v-6M12 16V6M17 16v-4" /></> },
+  { tone: 'green', title: 'Act', sub: 'Turn results into follow-up', items: ['Communities to watch', 'Boards next to Google', 'Hear-back alerts', 'Summary and export'], icon: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></> },
 ];
 
 const HOW = [
@@ -375,27 +494,15 @@ export default function BoardSurveysPage() {
         </section>
       </div>
 
-      <section className="rd-section rd-section--band rd-bg-purple">
-        <div className="rd-wrap"><StatBand stats={STATS} columns={4} /></div>
-      </section>
-
-      <section id="journey" data-bs-section={sec('journey')} className="rd-section">
-        <div className="rd-wrap rd-stack rd-stack--40">
-          <div className="rd-grid rd-grid--2 rd-grid--end">
-            <SectionHead eyebrow="How a survey travels" h2="From their manager to your results." />
-            <p className="rd-body">Three steps, each built for the person on the other end: the board member reading the email, answering on a phone, and the leadership team reading results.</p>
-          </div>
-          <div className="rd-bs-stage">
-            <div className="rd-bs-journey" aria-label="How a survey travels: the manager's email, the board member's phone, leadership's results">
-              <div className="rd-bs-route" aria-hidden="true"><span className="rd-bs-token" /></div>
-              {STATIONS.map((s) => (
-                <div key={s.num} className="rd-bs-station">
-                  <div className="rd-bs-slab"><span className="rd-bs-num">{s.num}</span><span className="rd-bs-st">{s.title}</span><span className="rd-bs-sc">{s.sub}</span></div>
-                  <div className="rd-bs-sbody">{s.body}</div>
-                </div>
-              ))}
-            </div>
-            <div className="rd-bs-jhint" aria-hidden="true">Swipe through the 3 steps<Right size={16} /></div>
+      <section className="rd-bs-statsec rd-bg-purple">
+        <div className="rd-wrap">
+          <div className="rd-bs-st3g">
+            {STATS.map((st) => (
+              <div key={st.unit}>
+                <div className="rd-bs-st3h"><span style={{ color: st.color }}>{st.n}</span> {st.unit}</div>
+                <div className="rd-bs-st3t">{st.note}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -421,7 +528,28 @@ export default function BoardSurveysPage() {
         </div>
       </section>
 
-      <section id="tracking" data-bs-section={sec('tracking')} className="rd-section">
+      <section id="journey" data-bs-section={sec('journey')} className="rd-section">
+        <div className="rd-wrap rd-stack rd-stack--40">
+          <div className="rd-grid rd-grid--2 rd-grid--end">
+            <SectionHead eyebrow="How a survey travels" h2="From their manager to your results." />
+            <p className="rd-body">Three steps, each built for the person on the other end: the board member reading the email, answering on a phone, and the leadership team reading results.</p>
+          </div>
+          <div className="rd-bs-stage">
+            <div className="rd-bs-journey" aria-label="How a survey travels: the manager's email, the board member's phone, leadership's results">
+              <div className="rd-bs-route" aria-hidden="true"><span className="rd-bs-token" /></div>
+              {STATIONS.map((s) => (
+                <div key={s.num} className="rd-bs-station">
+                  <div className="rd-bs-slab"><span className="rd-bs-num">{s.num}</span><span className="rd-bs-st">{s.title}</span><span className="rd-bs-sc">{s.sub}</span></div>
+                  <div className="rd-bs-sbody">{s.body}</div>
+                </div>
+              ))}
+            </div>
+            <div className="rd-bs-jhint" aria-hidden="true">Swipe through the 3 steps<Right size={16} /></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tracking" data-bs-section={sec('tracking')} className="rd-section rd-bg-off">
         <div className="rd-wrap rd-grid rd-grid--prose" style={{ alignItems: 'center' }}>
           <div className="rd-stack rd-stack--18">
             <Eyebrow>Tracking</Eyebrow>
@@ -439,6 +567,7 @@ export default function BoardSurveysPage() {
                 <div><Label>2026 board survey · 12 communities</Label><h3 className="rd-bs-h22">Where things stand</h3></div>
                 <div className="rd-bs-would">Email opens would say <b>100%</b></div>
               </div>
+              <div className="rd-bs-finv"><div className="rd-bs-finvn">60</div><div className="rd-bs-finvl">board members invited</div></div>
               <div className="rd-bs-fun">
                 {FUNNEL.map((f) => (
                   <div key={f.label}>
@@ -448,9 +577,9 @@ export default function BoardSurveysPage() {
                   </div>
                 ))}
               </div>
-              <p className="rd-bs-funnote">14 are partway and 16 haven’t opened. Those 30 are the only people who get reminders.</p>
+              <p className="rd-bs-funnote">2 bounced, 14 partway, 16 not opened. Only those 30 get reminders.</p>
             </div>
-            <div className="rd-card rd-card--off rd-bs-chase">
+            <div className="rd-card rd-bs-chase">
               <span className="rd-bs-qr"><Ico size={26}><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></Ico></span>
               <p><b>Each manager gets their own chase list</b>, with a personal link and a printable QR card for the next board meeting.</p>
             </div>
@@ -458,13 +587,23 @@ export default function BoardSurveysPage() {
         </div>
       </section>
 
-      <section id="results" data-bs-section={sec('results')} className="rd-section rd-bg-off">
+      <section id="results" data-bs-section={sec('results')} className="rd-section">
         <div className="rd-wrap rd-stack rd-stack--40">
           <div className="rd-grid rd-grid--2 rd-grid--end">
             <SectionHead eyebrow="Results" h2="Results leadership can read in five minutes." />
             <p className="rd-body">One score, every question against last year, the communities that need a call, and who asked to hear back.</p>
           </div>
           <Dashboard />
+        </div>
+      </section>
+
+      <section id="offices" data-bs-section={sec('offices')} className="rd-section rd-bg-off">
+        <div className="rd-wrap rd-stack rd-stack--40">
+          <div className="rd-grid rd-grid--2 rd-grid--end">
+            <SectionHead eyebrow="By office · Boards and Google" h2="Results by office, next to Google." />
+            <p className="rd-body">See which branch boards rate highest and which needs help. Then put each office’s board score beside its Google reviews, so you see where your public reputation trails what your boards actually think.</p>
+          </div>
+          <Offices />
         </div>
       </section>
 
@@ -522,9 +661,24 @@ export default function BoardSurveysPage() {
       </section>
 
       <section id="included" data-bs-section={sec('included')} className="rd-section rd-bg-off">
-        <div className="rd-wrap rd-grid rd-grid--prose">
-          <SectionHead eyebrow="What’s included" tone="purple" h2="Everything in one survey." intro="Built into your portal, in your colors. Every piece below comes with it." />
-          <Checklist items={INCLUDED} />
+        <div className="rd-wrap rd-stack rd-stack--40">
+          <div className="rd-grid rd-grid--2 rd-grid--end">
+            <SectionHead eyebrow="What’s included" tone="purple" h2="Everything in one survey." />
+            <p className="rd-body">Built into your portal, in your colors. Here’s what comes with it, from the first email to the follow-up.</p>
+          </div>
+          <div className="rd-bs-incg">
+            {INCLUDED.map((g) => (
+              <div key={g.title} className="rd-card rd-bs-inc">
+                <div className="rd-bs-inch">
+                  <span className={`rd-bs-vic rd-bs-vic--${g.tone}`}><Ico>{g.icon}</Ico></span>
+                  <div><div className="rd-step-title">{g.title}</div><div className="rd-bs-incs">{g.sub}</div></div>
+                </div>
+                <ul className="rd-bs-incl">
+                  {g.items.map((it) => <li key={it}><Check size={16} />{it}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
