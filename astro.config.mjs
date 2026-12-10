@@ -267,7 +267,7 @@ export default defineConfig({
     '/services/board-education-programs-to-reduce-turnover': '/boardretain/board-education',
     '/services/board-portal-development-for-hoa-communication': '/boardsuite',
     '/services/business-developer-training-for-hoa-proposals': '/boardmatch/groundwork',
-    '/services/client-satisfaction-feedback-systems-for-cam-firms': '/boardretain/reputation-management',
+    '/services/client-satisfaction-feedback-systems-for-cam-firms': '/boardretain/board-surveys',
     '/services/content-marketing-for-hoa-management-companies': '/services',
     '/services/conversion-rate-optimization-for-cam-company-websites': '/services',
     '/services/email-marketing-for-hoa-management-cam-companies': '/boardreach/email-marketing',
