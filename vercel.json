@@ -102,7 +102,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "frame-ancestors 'self' https://alloygp.co https://*.alloygp.co"
+          "value": "frame-ancestors 'self' https:"
         }
       ]
     },

@@ -115,8 +115,8 @@ const {
 } = Astro.props;
 
 // Embed view (?embed=1): the page's own content with no site chrome, for the Alloy portal's "Learn more" pop-up
-// (growth.alloygp.co and every client portal on *.alloygp.co). One source: the portal shows this page, so editing it
-// here updates the portal. vercel.json lets only these responses be framed, and only by *.alloygp.co; it is never
+// (growth.alloygp.co, every client portal on *.alloygp.co, and a client's own portal domain). One source: the portal shows this page, so editing it
+// here updates the portal. vercel.json lets only these responses be framed, by any https site (a client's own portal domain included); it is never
 // indexed, the canonical stays the plain URL, and every link opens a new tab so the pop-up never becomes the site.
 const embed = Astro.url.searchParams.get('embed') === '1';
 const hideHeader = hideHeaderProp || embed;
