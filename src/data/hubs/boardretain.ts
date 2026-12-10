@@ -23,6 +23,7 @@ const data: HubPageData = {
         title: 'Work that’s visible before the contract comes up.',
         body: 'Violations resolved, projects completed, dollars saved. Every month, in the board’s inbox and the owners’ hands. At renewal, they don’t have to remember. They have it.',
         services: [
+          { label: 'Board Surveys', sub: 'Hear from every board before renewal season', href: '/boardretain/board-surveys' },
           { label: 'Newsletter Production', sub: 'Done-for-you newsletters boards actually read', href: '/boardretain/newsletter-production' },
           { label: 'Annual Report Production', sub: 'The yearly proof boards forward to owners', href: '/boardretain/annual-report-production' },
         ],

@@ -20,7 +20,7 @@ v2 as built:
   `/api/map?lat&lng` (`src/lib/map-tiles.ts`: 3×3 OSM z12 tiles → grayscale → cream multiply → 768px WebP, in-memory memo + 30-day CDN cache),
   then scales back. Pin label → "Your Company · City". Callouts/dots stay put. Unknown input → Open, title-cased, map unchanged.
 - Tint: cream `#fdfbf5` multiply over lifted grayscale tiles, ring `#ece9e0`, competitor dots `#b8ad99`; no veil/vignette.
-  The committed Austin default uses the same recipe: `node --experimental-strip-types .context/gen-map.mjs`.
+  The committed Austin default uses the same recipe: `node --experimental-strip-types scripts/dev/gen-map.mjs`.
 - Reduced motion: no pulse, no zoom, no row entrance. Status row `role="status" aria-live="polite"`.
 
 PE signal (ADDENDUM-pe-signal.md, 2026-10-02): built as specified; `left` is max(12%, 90px) with a −20px nudge so the centred tag

@@ -1,6 +1,6 @@
 // src/lib/map-tiles.ts — SERVER. Renders the hero's muted street map for a lat/lng from OpenStreetMap tiles.
 // Recipe (hero 7a v2): tiles → grayscale, brightness 1.12, contrast .98 → multiplied with cream #fdfbf5.
-// Used by /api/map (per-metro, cached at the CDN) and .context/gen-map.mjs (the committed Austin default).
+// Used by /api/map (per-metro, cached at the CDN) and scripts/dev/gen-map.mjs (the committed Austin default).
 // OSM tile usage: identifying User-Agent, a handful of tiles per unique metro, results cached for 30 days.
 // Attribution "© OpenStreetMap contributors" stays on the hero.
 import sharp from 'sharp';
