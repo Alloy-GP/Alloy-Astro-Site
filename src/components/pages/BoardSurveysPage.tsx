@@ -7,6 +7,7 @@
 // Every mockup uses a fictional company (Northstar) and sample numbers; the closing line says so. Keep it.
 import type { ReactNode, CSSProperties } from 'react';
 import { getEngine, siblingServices } from '~/lib/nav';
+import { SCATTER_OFFICES_DESKTOP, SCATTER_OFFICES_MOBILE, SCATTER_ONE_DESKTOP, SCATTER_ONE_MOBILE } from './board-surveys-plots';
 import { Breadcrumb, Eyebrow, H1, Label, SectionHead, Steps, CtaBar, Btn, TextLink, ChevronRightIcon, CheckIcon } from '~/components/rd/atoms';
 
 export const BS_HREF = '/boardretain/board-surveys';
@@ -286,47 +287,33 @@ function Dashboard() {
 }
 
 /* ── By office · boards next to Google ───────────────────────────────── */
-// Board score and Google rating share one 1 to 5 scale; the chart shows 3.0 to 5.0.
-const gpos = (v: number) => `${(((v - 3) / 2) * 100).toFixed(1)}%`;
-
-type GapRow = { name: string; boards: number; google: number; named?: boolean; watch?: boolean };
-function GapChart({ rows, single = false }: { rows: GapRow[]; single?: boolean }) {
-  return (
-    <div className={`rd-bs-gx${single ? ' rd-bs-gx1' : ''}`}>
-      {rows.map((r) => {
-        const boardsAhead = r.boards > r.google;
-        const diff = Math.abs(r.boards - r.google).toFixed(1);
-        const lo = Math.min(r.boards, r.google);
-        return (
-          <div key={r.name} className="rd-bs-gxrow">
-            <span className={`rd-bs-gxn${r.watch ? ' is-watch' : ''}`}>{r.name}</span>
-            <span className="rd-bs-gxt">
-              <span className="rd-bs-gxs" style={{ left: gpos(lo), width: `${((Math.abs(r.boards - r.google) / 2) * 100).toFixed(1)}%`, background: boardsAhead ? 'var(--alloy-pink)' : 'var(--border-strong)' }} />
-              <span className="rd-bs-gxg" style={left(gpos(r.google))}><Star size={20} chart /></span>
-              <span className="rd-bs-gxb" style={left(gpos(r.boards))} />
-              <span className="rd-bs-gxl rd-bs-gxl--top" style={left(gpos(r.google))}>{r.named ? `Google ${r.google.toFixed(1)}` : r.google.toFixed(1)}</span>
-              <span className="rd-bs-gxl rd-bs-gxl--bot" style={left(gpos(r.boards))}>{r.named ? `Boards ${r.boards.toFixed(1)}` : r.boards.toFixed(1)}</span>
-            </span>
-            <span className="rd-bs-gxd"><span className={boardsAhead ? 'is-pink' : undefined}>{boardsAhead ? `Boards +${diff}` : `Google +${diff}`}</span><small>{boardsAhead ? 'ahead of Google' : 'ahead of boards'}</small></span>
-          </div>
-        );
-      })}
-      <div className="rd-bs-gxaxis" aria-hidden="true"><span /><div>{['3.0', '3.5', '4.0', '4.5', '5.0'].map((t, i) => <span key={t} style={left(`${i * 25}%`)}>{t}</span>)}</div><span /></div>
-    </div>
-  );
-}
-
 const OFFICE_ROWS: Array<{ name: string; weakest: string; bar: string; score: string; fin: string; change: string; down?: boolean }> = [
-  { name: 'Fort Myers', weakest: 'Vendors', bar: '75%', score: '4.5', fin: '8 of 18', change: '0.3' },
-  { name: 'Naples', weakest: 'Value for the fee', bar: '70%', score: '4.4', fin: '8 of 18', change: '0.4' },
-  { name: 'Sarasota', weakest: 'Communication', bar: '30%', score: '3.6', fin: '12 of 24', change: '0.2', down: true },
+  { name: 'Fort Myers', weakest: 'Vendors', bar: '75%', score: '4.5', fin: '5 of 10', change: '0.3' },
+  { name: 'Naples', weakest: 'Value for the fee', bar: '70%', score: '4.4', fin: '5 of 10', change: '0.4' },
+  { name: 'Tampa', weakest: 'Communication', bar: '65%', score: '4.3', fin: '4 of 9', change: '0.2' },
+  { name: 'Bradenton', weakest: 'Vendors', bar: '60%', score: '4.2', fin: '4 of 9', change: '0.1' },
+  { name: 'Venice', weakest: 'Acting on requests', bar: '30%', score: '3.6', fin: '4 of 10', change: '0.3', down: true },
+  { name: 'Sarasota', weakest: 'Communication', bar: '30%', score: '3.6', fin: '6 of 12', change: '0.2', down: true },
 ];
 
-const OFFICE_CARDS: Array<{ name: string; tag: ReactNode; boards: string; fin: string; google: string; reviews: string; line: string; action: string; hot?: boolean }> = [
-  { name: 'Fort Myers', tag: <Tag tone="green">Both strong</Tag>, boards: '4.5', fin: '8 of 18 finished', google: '4.8', reviews: '128 reviews · 22 requests, 9 reviews', line: 'Boards and Google agree this office is working.', action: 'Keep asking for reviews' },
-  { name: 'Naples', tag: <Tag tone="solid">Missing out</Tag>, boards: '4.4', fin: '8 of 18 finished', google: '4.0', reviews: '31 reviews · 0 requests sent', line: 'Boards rate Naples 4.4, and you sent no review requests while the survey ran.', action: 'Ask for reviews from this office', hot: true },
-  { name: 'Sarasota', tag: <Tag tone="yellow">Google strong, boards less so</Tag>, boards: '3.6', fin: '12 of 24 finished', google: '4.6', reviews: '74 reviews · 10 requests, 3 reviews', line: 'The public view is ahead of the boards. Start with Communication.', action: 'Read its weakest questions' },
+type Quad = 'quiet' | 'strong' | 'google' | 'weak';
+const QUAD_LABEL: Record<Quad, string> = { quiet: 'Boards happy, Google quiet', strong: 'Both strong', google: 'Google strong, boards less so', weak: 'Both weak' };
+const SCATTER_ROWS: Array<{ name: string; boards: string; google: string; requests: string; quad: Quad }> = [
+  { name: 'Naples', boards: '4.4', google: '4.0', requests: '', quad: 'quiet' },
+  { name: 'Tampa', boards: '4.3', google: '3.9', requests: '', quad: 'quiet' },
+  { name: 'Fort Myers', boards: '4.5', google: '4.8', requests: '24 sent', quad: 'strong' },
+  { name: 'Bradenton', boards: '4.2', google: '4.7', requests: '11 sent', quad: 'strong' },
+  { name: 'Sarasota', boards: '3.6', google: '4.6', requests: '6 sent', quad: 'google' },
+  { name: 'Venice', boards: '3.6', google: '3.7', requests: '3 sent', quad: 'weak' },
 ];
+
+/** Desktop + phone cuts of a handoff scatter map (board-surveys-plots.ts); mobile.css shows one at a time. */
+const Scatter = ({ desktop, mobile }: { desktop: string; mobile: string }) => (
+  <div className="rd-bs-sctplot">
+    <div className="rd-bs-sc-d" dangerouslySetInnerHTML={{ __html: desktop }} />
+    <div className="rd-bs-sc-m" dangerouslySetInnerHTML={{ __html: mobile }} />
+  </div>
+);
 
 const Halves = ({ boards, fin, google, reviews, extra }: { boards: string; fin: ReactNode; google: string; reviews: string; extra?: string }) => (
   <div className={extra ?? 'rd-bs-halves'}>
@@ -345,47 +332,52 @@ function Offices() {
         </div>
       </div>
       <div className="rd-bs-ofx is-one" data-ofx-wrap>
-        <div className="rd-bs-og rd-bs-multi-only">
-          <div className="rd-card rd-bs-boff">
-            <div className="rd-bs-ocardhead"><h3 className="rd-bs-h18">Results by office</h3><span className="rd-bs-lab">Best first</span></div>
-            <p className="rd-bs-olead"><b>Fort Myers leads at 4.5.</b> Sarasota trails at 3.6, weakest on Communication.</p>
-            <div className="rd-bs-orow rd-bs-ohead" aria-hidden="true"><span /><span>Office</span><span>Score</span><span className="rd-bs-ofin">Finished</span><span className="rd-bs-chg">Change</span></div>
-            {OFFICE_ROWS.map((o, i) => (
-              <div key={o.name} className={`rd-bs-orow${o.down ? ' is-watch' : ''}`}>
-                <span className="rd-bs-rk">{i + 1}</span>
-                <span className="rd-bs-nm"><b>{o.name}</b><small>Weakest: {o.weakest}</small></span>
-                <span className="rd-bs-osc"><Bar w={o.bar} still {...(o.down ? { color: 'var(--alloy-pink)' } : {})} /><b>{o.score}</b></span>
-                <span className="rd-bs-ofin">{o.fin}</span>
-                <span className="rd-bs-chg">{o.down ? <span className="rd-bs-dn"><Down />{o.change}</span> : <UpPill><Up />{o.change}</UpPill>}</span>
-              </div>
-            ))}
-            <p className="rd-bs-onote">Tap an office to filter every result to it. Offices with fewer than 3 answers fold into “Other offices”.</p>
-          </div>
-          <div className="rd-card rd-bs-boff" role="img" aria-label="Each office's board score and Google rating on the same 1 to 5 scale">
-            <div className="rd-bs-ocardhead"><h3 className="rd-bs-h18">Boards next to Google</h3><span className="rd-bs-lab">Same 1 to 5 scale</span></div>
-            <p className="rd-bs-olead rd-bs-olead--12"><b>Naples boards are happier than Google shows.</b> The pink gap is a review waiting to be asked for.</p>
-            <GapChart rows={[
-              { name: 'Fort Myers', boards: 4.5, google: 4.8, named: true },
-              { name: 'Naples', boards: 4.4, google: 4.0 },
-              { name: 'Sarasota', boards: 3.6, google: 4.6, watch: true },
-            ]} />
-          </div>
-        </div>
-
         <div className="rd-bs-multi-only rd-stack rd-stack--24">
-          <div className="rd-bs-gban">
-            <span className="rd-bs-gban-ic"><Ico size={18}><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></Ico></span>
-            <span><b>Naples is missing out.</b> Its boards rate it 4.4, Google shows 4.0, and no review requests went out while the survey ran.</span>
+          <div className="rd-card rd-bs-sct">
+            <div className="rd-bs-scth">
+              <div><span className="rd-bs-lab">Boards vs Google · by office</span><h3 className="rd-bs-scttl">Where boards are happier than Google shows</h3><p className="rd-bs-sctsub">Each office placed by its board survey score and its Google rating. Dashed lines are your own averages.</p></div>
+              <div className="rd-bs-sctcall"><span />2 offices to ask for reviews</div>
+            </div>
+            <Scatter desktop={SCATTER_OFFICES_DESKTOP} mobile={SCATTER_OFFICES_MOBILE} />
+            <p className="rd-bs-scttake"><b>Naples boards rate it 4.4. Google shows 4.0, and nobody asked for reviews.</b> Its happiest boards are invisible online. One review request from the portal changes that.</p>
+            <div className="rd-bs-scttwrap">
+              <table className="rd-bs-sctt">
+                <thead><tr><th scope="col" style={w('18%')}>Office</th><th scope="col" style={w('12%')}>Boards</th><th scope="col" style={w('12%')}>Google</th><th scope="col" style={w('20%')}>Review requests</th><th scope="col" style={w('38%')}>Where it sits</th></tr></thead>
+                <tbody>
+                  {SCATTER_ROWS.map((r) => (
+                    <tr key={r.name}>
+                      <td className="rd-bs-sn">{r.name}</td><td className="rd-bs-sv">{r.boards}</td><td className="rd-bs-sv">{r.google} ★</td>
+                      <td>{r.requests ? r.requests : <b className="rd-bs-none">None sent</b>}</td>
+                      <td><span className={`rd-bs-tag rd-bs-tag--q-${r.quad}`}>{QUAD_LABEL[r.quad]}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div className="rd-bs-gcards">
-            {OFFICE_CARDS.map((c) => (
-              <div key={c.name} className={`rd-card rd-bs-gc${c.hot ? ' is-hot' : ''}`}>
-                <div className="rd-bs-gtop"><b>{c.name}</b>{c.tag}</div>
-                <Halves boards={c.boards} fin={c.fin} google={c.google} reviews={c.reviews} />
-                <p className="rd-bs-gsent">{c.line}</p>
-                <div className="rd-bs-gact"><span className={`rd-bs-gbtn${c.hot ? ' is-pink' : ''}`}>{c.action}</span></div>
-              </div>
-            ))}
+
+          <div className="rd-bs-og rd-bs-og--start">
+            <div className="rd-card rd-bs-boff">
+              <div className="rd-bs-ocardhead"><h3 className="rd-bs-h18">Results by office</h3><span className="rd-bs-lab">Best first</span></div>
+              <p className="rd-bs-olead"><b>Fort Myers leads at 4.5.</b> Sarasota and Venice trail at 3.6.</p>
+              <div className="rd-bs-orow rd-bs-ohead" aria-hidden="true"><span /><span>Office</span><span>Score</span><span className="rd-bs-ofin">Finished</span><span className="rd-bs-chg">Change</span></div>
+              {OFFICE_ROWS.map((o, i) => (
+                <div key={o.name} className={`rd-bs-orow${o.down ? ' is-watch' : ''}`}>
+                  <span className="rd-bs-rk">{i + 1}</span>
+                  <span className="rd-bs-nm"><b>{o.name}</b><small>Weakest: {o.weakest}</small></span>
+                  <span className="rd-bs-osc"><Bar w={o.bar} still {...(o.down ? { color: 'var(--alloy-pink)' } : {})} /><b>{o.score}</b></span>
+                  <span className="rd-bs-ofin">{o.fin}</span>
+                  <span className="rd-bs-chg">{o.down ? <span className="rd-bs-dn"><Down />{o.change}</span> : <UpPill><Up />{o.change}</UpPill>}</span>
+                </div>
+              ))}
+              <p className="rd-bs-onote">Tap an office to filter every result to it. Offices with fewer than 3 answers fold into “Other offices”.</p>
+            </div>
+            <div className="rd-card rd-bs-gc is-hot">
+              <div className="rd-bs-gtop"><b>Naples</b><Tag tone="solid">Missing out</Tag></div>
+              <Halves boards="4.4" fin="5 of 10 finished" google="4.0" reviews="31 reviews · 0 requests sent" />
+              <p className="rd-bs-gsent">Boards rate Naples 4.4, and you sent no review requests while the survey ran. Tampa is in the same spot.</p>
+              <div className="rd-bs-gact"><span className="rd-bs-gbtn is-pink">Ask for reviews from this office</span></div>
+            </div>
           </div>
         </div>
 
@@ -395,8 +387,11 @@ function Offices() {
             <Tag tone="solid">Missing out</Tag>
           </div>
           <Halves extra="rd-bs-halves rd-bs-one" boards="4.6" fin={<>21 of 30 finished · <UpPill><Up />0.3 since 2025</UpPill></>} google="3.9" reviews="12 reviews · 0 requests sent" />
-          <div className="rd-bs-onechart"><GapChart single rows={[{ name: 'Northstar', boards: 4.6, google: 3.9, named: true }]} /></div>
-          <div className="rd-bs-gact rd-bs-gact--row"><span>The pink gap is reviews you are not asking for yet.</span><span className="rd-bs-gbtn is-pink">Ask your boards for reviews</span></div>
+          <div className="rd-bs-onechart">
+            <Scatter desktop={SCATTER_ONE_DESKTOP} mobile={SCATTER_ONE_MOBILE} />
+            <p className="rd-bs-scttake rd-bs-scttake--one"><b>Boards moved up this year. Google didn’t.</b> Dashed lines mark a 4.0 on each side. Northstar sits in the pink corner, where happy boards aren’t showing up online.</p>
+          </div>
+          <div className="rd-bs-gact rd-bs-gact--row"><span>The pink corner is reviews you are not asking for yet.</span><span className="rd-bs-gbtn is-pink">Ask your boards for reviews</span></div>
         </div>
       </div>
 

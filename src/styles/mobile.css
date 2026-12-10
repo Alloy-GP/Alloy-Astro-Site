@@ -517,7 +517,7 @@
   .rd-bs-dash > div + div { border-left: 0; border-top: 1px solid var(--border-subtle); }
   .rd-bs-tiles, .rd-bs-three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rd-bs-st3g { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; }
-  .rd-bs-og, .rd-bs-gcards, .rd-bs-incg { grid-template-columns: minmax(0, 1fr); }
+  .rd-bs-og, .rd-bs-incg { grid-template-columns: minmax(0, 1fr); }
   .rd-bs-one { grid-template-columns: minmax(0, 1fr); }
   .rd-bs-one > div + div { border-left: 0; border-top: 1px solid var(--border-subtle); }
   .rd-bs-route { display: none; }
@@ -556,9 +556,14 @@
   .rd-bs-incl { grid-template-columns: minmax(0, 1fr); }
   .rd-bs-inc, .rd-bs-boff { padding: 22px 20px; }
   .rd-bs-seg button { padding: 9px 12px; font-size: 11px; }
-  .rd-bs-gxrow, .rd-bs-gxaxis, .rd-bs-gx1 .rd-bs-gxrow, .rd-bs-gx1 .rd-bs-gxaxis { grid-template-columns: minmax(0, 1fr) 78px; gap: 0 10px; }
-  .rd-bs-gxn { grid-column: 1 / -1; font-size: 13px; margin-top: 8px; }
-  .rd-bs-gx1 .rd-bs-gxn, .rd-bs-gxaxis > span:first-child { display: none; }
+  .rd-bs-sc-d { display: none; }
+  .rd-bs-sc-m { display: block; }
+  .rd-bs-scth { padding: 20px 18px 4px; }
+  .rd-bs-scttl { font-size: 19px; }
+  .rd-bs-sctcall { margin-left: 0; }
+  .rd-bs-sctplot { padding: 4px 4px 0; }
+  .rd-bs-scttake { padding: 6px 18px 16px; font-size: 14px; }
+  .rd-bs-sctt th:first-child, .rd-bs-sctt td:first-child { padding-left: 18px; }
   .rd-bs-orow { grid-template-columns: 22px minmax(0, 1fr) 46px; row-gap: 6px; }
   .rd-bs-ohead { display: none; }
   .rd-bs-osc .rd-bs-mbar { display: none; }
@@ -568,8 +573,8 @@
   .rd-bs-orow .rd-bs-chg { grid-column: 3; }
   .rd-bs-halves { grid-template-columns: minmax(0, 1fr); }
   .rd-bs-halves > div + div { border-left: 0; border-top: 1px solid var(--border-subtle); }
-  .rd-bs-gban { align-items: flex-start; }
-  .rd-bs-onehead, .rd-bs-one > div, .rd-bs-onechart { padding-left: 20px; padding-right: 20px; }
+  .rd-bs-onehead, .rd-bs-one > div { padding-left: 20px; padding-right: 20px; }
+  .rd-bs-onechart { padding: 8px 6px 4px; }
   .rd-bs-onehead h3 { font-size: 20px; }
   .rd-bs-gact--row { padding: 14px 20px; }
   .rd-bs-gbtn { white-space: normal; }
